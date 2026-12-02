@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wine: #2a0a18;
+    --plum: #4a1230;
+    --rose: #ff5d8f;
+    --blush: #ffd6e2;
+    --gold: #f2c879;
+    --ivory: #fff6f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    color: var(--ivory);
+    background: radial-gradient(ellipse at 50% 20%, var(--plum) 0%, var(--wine) 70%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* floating hearts in the background */
+  #hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .heart {
+    position: absolute;
+    bottom: -40px;
+    opacity: 0;
+    animation: rise linear forwards;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .55; }
+    100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    min-height: 420px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .slide { display: none; flex-direction: column; align-items: center; gap: 22px; width: 100%; }
+  .slide.active { display: flex; animation: fade .9s ease both; }
+  @keyframes fade { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+
+  .intro-gif { width: 190px; max-width: 60vw; border-radius: 18px; border: 2px solid rgba(255,214,226,.35); }
+
+  h1 {
+    font-weight: 500;
+    font-size: clamp(2rem, 6.5vw, 3.2rem);
+    line-height: 1.15;
+    color: var(--blush);
+  }
+  .text {
+    font-size: clamp(1.4rem, 4.6vw, 2rem);
+    line-height: 1.5;
+    font-style: italic;
+    max-width: 30ch;
+  }
+  .quote { font-size: clamp(1.35rem, 4.4vw, 1.9rem); font-style: italic; line-height: 1.5; max-width: 28ch; color: var(--blush); }
+  .author { font-family: "Caveat", cursive; font-size: 1.5rem; color: var(--gold); }
+
+  .big-love {
+    font-family: "Caveat", cursive;
+    font-size: clamp(3.4rem, 15vw, 6rem);
+    color: var(--rose);
+    line-height: 1;
+    text-shadow: 0 0 28px rgba(255,93,143,.55);
+    animation: beat 1.4s ease-in-out infinite;
+  }
+  @keyframes beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 30px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .next {
+    background: transparent;
+    color: var(--blush);
+    border: 1.5px solid rgba(255,214,226,.6);
+  }
+  .next:hover { background: rgba(255,214,226,.12); }
+
+  .answers { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 90px; }
+  #yes {
+    background: linear-gradient(135deg, #ff5d8f, #ff3d6e);
+    color: #fff;
+    box-shadow: 0 8px 26px rgba(255,61,110,.45);
+    transform-origin: center;
+  }
+  #yes:hover { box-shadow: 0 10px 34px rgba(255,61,110,.7); }
+  #no { background: #3b1a2b; color: var(--blush); border: 1.5px solid rgba(255,214,226,.35); transition: transform .25s ease; }
+  #hint { min-height: 1.6em; font-style: italic; color: var(--gold); font-size: 1.2rem; }
+
+  .success img { width: 260px; max-width: 70vw; border-radius: 18px; }
+
+  .music {
+    position: fixed; top: 14px; right: 14px;
+    width: 44px; height: 44px; padding: 0;
+    font-size: 1.2rem;
+    background: rgba(255,214,226,.12);
+    color: var(--blush);
+  }
+
+  /* link maker (open with #make) */
+  .maker { gap: 14px; }
+  .maker input {
+    width: 100%; max-width: 320px; padding: 12px 16px;
+    font: inherit; font-size: 1.2rem; border-radius: 12px;
+    border: 1.5px solid rgba(255,214,226,.4);
+    background: rgba(255,255,255,.08); color: var(--ivory);
+  }
+  .maker input::placeholder { color: rgba(255,246,240,.5); }
+  .maker button { background: var(--rose); color: #fff; }
+  #linkOut { word-break: break-all; font-size: 1rem; color: var(--gold); max-width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .heart, .big-love { animation: none; }
+    .slide.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hearts" aria-hidden="true"></div>
+<button class="music" id="musicBtn" aria-label="Toggle music">🎵</button>
+
+<main class="stage" id="stage">
+
+  <!-- 1. Opening -->
+  <section class="slide active">
+    <img class="intro-gif" src="https://media.giphy.com/media/mlvseq9yvZhba/giphy.gif" alt="">
+    <h1>Hey <span class="to">Appu</span> 💖</h1>
+    <p class="text">I made something for you. It's a little nervous, a little cheesy, and completely honest.</p>
+    <button class="next">Begin</button>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <p class="text">I'm not great at saying this out loud, so I built a website instead.</p>
+    <button class="next">Next</button>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <p class="quote">“From the beginning, jaba maila tmlai first ma dekhe tiktok, asto cute and georgeous manxe tei din dekhi malai tmro jhalko aau thyo, kata basxeu, k garxau  vanera sochthe ani paxi tme mero tt feed ma continuosly aauna thaleu tespaxi jhan badi curiosity huna lagyo. Ani suddenly mero Nepal jani plan banyo and what a coincidence tyo din laxmi puja ko din kartik'22" ma first time dekhe brown hoddie lagaki theu, ”</p>
+    <p class="author"></p>
+    <button class="next">Next</button>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <p class="text">  Tyo din malai aji yad x 2 ta dd baini ko bich ma basitheu. Jaba tmlai dekhe maila tyo rat vari tmro matra yad ayo ani id khojna laya ra dherai research paxi maila tmro tt paya. Tyo din voli palta saturday maila tmro ig vetye ani request pathaya ra tyo din malia dar lai lai msg pathya ra luckily maila reply paya ra hamro conversation start vyo</p>
+    <button class="next">Next</button>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <p class="quote">“Tespaxi hamro kura agii badi, reel pathauni dekhi msg grni ra paxi paxi malai tmro msg ko bani paryo ra msg dhilo vayo seen vyo vane ni kata gayau k garyau vanni hunxa.Aba ma tme sanga attached huna lagya. Tme sanga veteko ko first din ajai yad x red top, grey jogger ra white shoe laga ki theu, tyo din vete paxi jhan jhan feeling aauna thalyo ra aaila tme bina nabole khallo khallo hunxa ra k vayana vayana jsto lagxa.”</p>
+    <p class="author"></p>
+    <button class="next">Next</button>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <p class="text"> Aaila ma tada vaya pani mero man tmro wari pari duli rakhe x ra kaila tmlai feri vetum jsto vaxa. Tyo hamro last vet aaila samma jhal jhali aauxa ra tyo din feri kaila aauxa vanera sochdai xu.ayed maile kahile timilai yo kura bhanna sakina, tara bistaarai timi mero lagi friendship bhanda pani dherai special hudai gayau. Thaha nai napai timro bani paryo, timro kura haru special lagna thalyo.</p>
+    <button class="next">Next</button>
+  </section>
+
+  <!-- 6b -->
+  <section class="slide">
+    <p class="text">   Ani timilai bhetnu ra timisanga kura garnu mero din ko sabai bhanda ramailo moment banna thalyo.Maile kahile timisanga kei expect gareko chaina, tara aba mero manko kura lukauna pani sakina. I think I've fallen for you, and I just wanted you to know that. ❤️
+      Timi le mero feelings same way ma feel garnai parchha bhanne chaina. I respect whatever you feel. I just didn't want to leave these feelings unspoken.   .So I'm done hiding it. I'd rather tell you the truth and hope for the best.</p>
+    <button class="next">One last thing…</button>
+  </section>
+
+  <!-- 7. The question -->
+  <section class="slide" id="finalSlide">
+    <div class="big-love">I love you 💗</div>
+    <h1>Will you be my girlfriend?</h1>
+    <div class="answers" id="answers">
+      <button id="yes">❤️ Yes</button>
+      <button id="no">❌ No</button>
+    </div>
+    <p id="hint"></p>
+  </section>
+
+  <!-- 8. Success -->
+  <section class="slide success" id="successSlide">
+    <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="">
+    <h1>You said yes! 🥰</h1>
+    <p class="text">You just made me the happiest person alive. I promise to make you feel loved every single day.</p>
+  </section>
+
+  <!-- Link maker: open the page with #make at the end of the URL -->
+  <section class="slide maker" id="makerSlide">
+    <h1>Make a love link 💌</h1>
+    <input id="toName" placeholder="Her name">
+    <input id="fromName" placeholder="Your name (optional)">
+    <button id="makeBtn">Generate link</button>
+    <p id="linkOut"></p>
+  </section>
+
+</main>
+
+<audio id="sad" src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-crying-heart-break-1116.mp3" preload="auto"></audio>
+<audio id="song" src="https://assets.mixkit.co/music/preview/mixkit-happy-love-song-493.mp3" preload="auto" loop></audio>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const params = new URLSearchParams(location.search);
+  const toName = (params.get('to') || '').trim();
+  if (toName) document.querySelectorAll('.to').forEach(el => el.textContent = toName);
+  if (toName) document.title = 'For ' + toName + ' 💖';
+
+  let current = 0;
+  function show(i) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[i].classList.add('active');
+    current = i;
+  }
+
+  // Next buttons
+  document.querySelectorAll('.next').forEach(btn =>
+    btn.addEventListener('click', () => { startMusicOnce(); show(current + 1); })
+  );
+
+  // Background hearts
+  const heartsBox = document.getElementById('hearts');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function spawnHeart() {
+    if (reduceMotion) return;
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = ['💗','💖','💕','❤️','🌹'][Math.floor(Math.random() * 5)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (14 + Math.random() * 22) + 'px';
+    h.style.animationDuration = (7 + Math.random() * 7) + 's';
+    heartsBox.appendChild(h);
+    setTimeout(() => h.remove(), 15000);
+  }
+  setInterval(spawnHeart, 700);
+
+  // Music
+  const song = document.getElementById('song');
+  const musicBtn = document.getElementById('musicBtn');
+  let musicOn = false, musicStarted = false;
+  function startMusicOnce() {
+    if (musicStarted) return;
+    musicStarted = true;
+    song.volume = 0.5;
+    song.play().then(() => { musicOn = true; musicBtn.textContent = '🔊'; }).catch(() => {});
+  }
+  musicBtn.addEventListener('click', () => {
+    musicStarted = true;
+    if (musicOn) { song.pause(); musicOn = false; musicBtn.textContent = '🎵'; }
+    else { song.play().catch(() => {}); musicOn = true; musicBtn.textContent = '🔊'; }
+  });
+
+  // YES / NO logic
+  const yes = document.getElementById('yes');
+  const no = document.getElementById('no');
+  const hint = document.getElementById('hint');
+  const sad = document.getElementById('sad');
+  const noLines = [
+    "Are you sure? 🥺",
+    "Think again, please…",
+    "My heart is breaking 💔",
+    "Pretty please? 🥹",
+    "That button seems broken, try the other one 😉",
+    "Okay, no pressure. I'm here either way 🤍"
+  ];
+  let noCount = 0;
+
+  function dodge() {
+    noCount++;
+    hint.textContent = noLines[Math.min(noCount - 1, noLines.length - 1)];
+    try { sad.currentTime = 0; sad.play(); } catch (e) {}
+    // grow Yes, shrink No, and nudge No away
+    const yesScale = Math.min(1 + noCount * 0.25, 2.6);
+    yes.style.transform = 'scale(' + yesScale + ')';
+    const noScale = Math.max(1 - noCount * 0.08, 0.5);
+    const dx = (Math.random() - 0.5) * 220;
+    const dy = (Math.random() - 0.5) * 120;
+    no.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + noScale + ')';
+  }
+  no.addEventListener('mouseenter', dodge);
+  no.addEventListener('click', dodge);
+  no.addEventListener('touchstart', e => { e.preventDefault(); dodge(); }, { passive: false });
+
+  yes.addEventListener('click', () => {
+    show(slides.indexOf(document.getElementById('successSlide')));
+    if (!musicOn) { song.play().catch(() => {}); musicOn = true; musicBtn.textContent = '🔊'; }
+    if (!reduceMotion) for (let i = 0; i < 60; i++) setTimeout(spawnHeart, i * 60);
+  });
+
+  // Link maker (visit the page with #make)
+  function checkMake() {
+    if (location.hash === '#make') show(slides.indexOf(document.getElementById('makerSlide')));
+  }
+  checkMake();
+  document.getElementById('makeBtn').addEventListener('click', () => {
+    const to = document.getElementById('toName').value.trim();
+    const base = location.origin + location.pathname;
+    const link = to ? base + '?to=' + encodeURIComponent(to) : base;
+    const out = document.getElementById('linkOut');
+    out.textContent = link;
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => out.textContent = link + '  (copied ✅)');
+  });
+</script>
+</body>
+</html>
